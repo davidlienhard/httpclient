@@ -66,4 +66,28 @@ class HelpersParseUrlTest extends TestCase
             Helpers::parseUrl($url, $data)
         );
     }
+
+    #[Test]
+    public function testEncodesParameterValues(): void
+    {
+        $url = "https://test.com/";
+        $data = [ "param" => "hello world&admin=true#fragment" ];
+
+        $this->assertEquals(
+            "https://test.com/?param=hello%20world%26admin%3Dtrue%23fragment",
+            Helpers::parseUrl($url, $data)
+        );
+    }
+
+    #[Test]
+    public function testAddsParametersBeforeUrlFragment(): void
+    {
+        $url = "https://test.com/#section";
+        $data = [ "param" => "value" ];
+
+        $this->assertEquals(
+            "https://test.com/?param=value#section",
+            Helpers::parseUrl($url, $data)
+        );
+    }
 }
