@@ -27,13 +27,13 @@ class Request implements RequestInterface
      * timeout to use for requests
      * null = curl default
      */
-    private int|null $timeout = null;
+    private int|null $timeout = 30;
 
     /**
      * timeout to use for connecting
      * null = curl default
      */
-    private int|null $connectTimeout = null;
+    private int|null $connectTimeout = 10;
 
     /** function to handle the output returned from the server */
     private mixed $writeFunction = null;
