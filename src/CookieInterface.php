@@ -42,4 +42,24 @@ interface CookieInterface
      * @copyright       David Lienhard
      */
     public function getValue() : string;
+
+    /**
+     * returns the cookie domain, if one was received from a Set-Cookie header
+     */
+    public function getDomain() : string|null;
+
+    /**
+     * returns the cookie path
+     */
+    public function getPath() : string;
+
+    /**
+     * whether the cookie is restricted to secure requests
+     */
+    public function isSecure() : bool;
+
+    /**
+     * whether the cookie is host-only
+     */
+    public function isHostOnly() : bool;
 }

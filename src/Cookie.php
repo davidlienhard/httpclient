@@ -25,7 +25,14 @@ class Cookie implements CookieInterface
      * @param           string          $name       name of the cookie
      * @param           string          $value      value/payload of the cookie
      */
-    public function __construct(private string $name, private string $value)
+    public function __construct(
+        private string $name,
+        private string $value,
+        private string|null $domain = null,
+        private string $path = "/",
+        private bool $secure = false,
+        private bool $hostOnly = true
+    )
     {
     }
 
@@ -49,5 +56,25 @@ class Cookie implements CookieInterface
     public function getValue() : string
     {
         return $this->value;
+    }
+
+    public function getDomain() : string|null
+    {
+        return $this->domain;
+    }
+
+    public function getPath() : string
+    {
+        return $this->path;
+    }
+
+    public function isSecure() : bool
+    {
+        return $this->secure;
+    }
+
+    public function isHostOnly() : bool
+    {
+        return $this->hostOnly;
     }
 }

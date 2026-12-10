@@ -84,4 +84,17 @@ class HelpersParseCookiesTest extends TestCase
         $this->assertEquals("name3", $cookies[2]->getName());
         $this->assertEquals("value3", $cookies[2]->getValue());
     }
+
+    #[Test]
+    public function testParsedCookieIsBoundToOriginHost(): void
+    {
+        $headers = [
+            "Set-Cookie" => "name=value; Path=/"
+        ];
+
+        $jar = Helpers::parseCookies(new CookieJar, $headers, "https://one.example/account");
+
+        $this->assertEquals("one.example", $jar->getCookies()[0]->getDomain());
+        $this->assertEquals("", $jar->getAsString("https://two.example/"));
+    }
 }

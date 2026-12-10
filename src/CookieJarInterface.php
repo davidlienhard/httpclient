@@ -57,5 +57,5 @@ interface CookieJarInterface
      * @author          David Lienhard <github@lienhard.win>
      * @copyright       David Lienhard
      */
-    public function getAsString() : string;
+    public function getAsString(string $url = "") : string;
 }

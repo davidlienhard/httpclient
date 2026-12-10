@@ -238,4 +238,23 @@ class CookieJarTest extends TestCase
         $jar = new CookieJar($cookie1, $cookie2, $cookie3);
         $this->assertEquals("name1=value1;name2=value2;name3=value3;", $jar->getAsString());
     }
+
+    #[Test]
+    public function testCookieIsScopedToItsOriginHost(): void
+    {
+        $cookie = new Cookie("session", "value", "one.example", "/", false, true);
+        $jar = new CookieJar($cookie);
+
+        $this->assertEquals("session=value;", $jar->getAsString("https://one.example/path"));
+        $this->assertEquals("", $jar->getAsString("https://two.example/path"));
+    }
+
+    #[Test]
+    public function testDomainCookieCanBeSentToSubdomains(): void
+    {
+        $cookie = new Cookie("session", "value", "example.com", "/", false, false);
+        $jar = new CookieJar($cookie);
+
+        $this->assertEquals("session=value;", $jar->getAsString("https://api.example.com/path"));
+    }
 }
