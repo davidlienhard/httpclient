@@ -190,7 +190,7 @@ class ClientTest extends TestCase
 
         // return true if key is set to value
         $curl->method('setoptArray')
-            ->willReturnCallback(fn ($options) => ($options[CURLOPT_HTTPHEADER]['key'] ?? null) === "value");
+            ->willReturnCallback(fn ($options) => ($options[CURLOPT_HTTPHEADER][0] ?? null) === "key: value");
 
         $curl->method("getinfo")->willReturnMap(
             [
