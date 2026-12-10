@@ -142,7 +142,16 @@ class Client implements ClientInterface
         $options = $requestToUse->getOptions() + $options;
 
         if (count($requestHeaders) > 0) {
-            $options[CURLOPT_HTTPHEADER] = $requestHeaders;
+            $options[CURLOPT_HTTPHEADER] = \array_map(
+                static function (mixed $value, int|string $key): string {
+                    if (\is_int($key)) {
+                        return \strval($value);
+                    }
+                    return \strval($key).": ".\strval($value);
+                },
+                $requestHeaders,
+                \array_keys($requestHeaders)
+            );
         }
 
         $responseHeaders = [];
