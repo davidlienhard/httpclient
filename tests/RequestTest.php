@@ -29,7 +29,9 @@ class RequestTest extends TestCase
 
         $defaultOptions = [
             CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_RETURNTRANSFER => true
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 30,
+            CURLOPT_CONNECTTIMEOUT => 10
         ];
 
         $this->assertEquals($defaultOptions, $request->getOptions());
