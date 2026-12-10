@@ -28,25 +28,28 @@ class Helpers
      */
     public static function parseUrl(string $url, array $data) : string
     {
-        \array_walk(
-            $data,
-            function (string &$value, string $key): void {
-                $value = \urlencode($key)."=".\urldecode($value);
-            }
-        );
-
-        $hasQueryString = \parse_url($url, PHP_URL_QUERY) !== null;
-
-        $queryString = "";
-        if (\count($data) > 0) {
-            $queryString = $hasQueryString || \substr($url, -1) === "?"
-                ? "&"
-                : "?";
-
-            $queryString .= \implode("&", $data);
+        if (\count($data) === 0) {
+            return $url;
         }
 
-        return $url.$queryString;
+        $queryString = \http_build_query($data, "", "&", PHP_QUERY_RFC3986);
+        if ($queryString === "") {
+            return $url;
+        }
+
+        $fragment = "";
+        $fragmentPosition = \strpos($url, "#");
+        if ($fragmentPosition !== false) {
+            $fragment = \substr($url, $fragmentPosition);
+            $url = \substr($url, 0, $fragmentPosition);
+        }
+
+        $hasQueryString = \parse_url($url, PHP_URL_QUERY) !== null;
+        $separator = $hasQueryString || \substr($url, -1) === "?"
+            ? "&"
+            : "?";
+
+        return $url.$separator.$queryString.$fragment;
     }
 
 
