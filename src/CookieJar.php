@@ -75,12 +75,43 @@ class CookieJar implements CookieJarInterface
      * @author          David Lienhard <github@lienhard.win>
      * @copyright       David Lienhard
      */
-    public function getAsString() : string
+    public function getAsString(string $url = "") : string
     {
-        $cookieArray = array_map(
-            fn ($cookie) => $cookie->getName()."=".$cookie->getValue().";",
-            $this->cookies
-        );
+        $cookieArray = [];
+        $host = "";
+        $scheme = "";
+        $path = "/";
+
+        if ($url !== "") {
+            $host = \strtolower(\strval(\parse_url($url, PHP_URL_HOST)));
+            $scheme = \strtolower(\strval(\parse_url($url, PHP_URL_SCHEME)));
+            $path = \strval(\parse_url($url, PHP_URL_PATH) ?: "/");
+        }
+
+        foreach ($this->cookies as $cookie) {
+            $domain = $cookie->getDomain();
+            $cookiePath = $cookie->getPath();
+
+            if ($url !== "" && $domain !== null) {
+                $domain = \strtolower(\ltrim($domain, "."));
+                $hostMatches = $cookie->isHostOnly()
+                    ? $host === $domain
+                    : $host === $domain || \str_ends_with($host, ".".$domain);
+
+                $pathMatches = $path === $cookiePath
+                    || \str_starts_with($path, $cookiePath === "/" ? "/" : rtrim($cookiePath, "/")."/");
+
+                if (!$hostMatches || !$pathMatches) {
+                    continue;
+                }
+
+                if ($cookie->isSecure() && $scheme !== "https") {
+                    continue;
+                }
+            }
+
+            $cookieArray[] = $cookie->getName()."=".$cookie->getValue().";";
+        }
 
         $cookieString = implode("", $cookieArray);
 

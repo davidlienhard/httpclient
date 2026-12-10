@@ -156,7 +156,9 @@ class Client implements ClientInterface
         };
 
         if ($this->cookieJar->getCount() !== 0) {
-            $options[CURLOPT_COOKIE] = $this->cookieJar->getAsString();
+            $options[CURLOPT_COOKIE] = $this->cookieJar->getAsString(
+                \strval($options[CURLOPT_URL] ?? "")
+            );
         }
 
 
@@ -186,7 +188,8 @@ class Client implements ClientInterface
         $info = $info !== false && is_array($info) ? $info : [];
 
         $responseHeaders = Helpers::parseHeaders($responseHeaders);
-        $this->cookieJar = Helpers::parseCookies($this->cookieJar, $responseHeaders);
+        $originUrl = \strval($options[CURLOPT_URL] ?? "");
+        $this->cookieJar = Helpers::parseCookies($this->cookieJar, $responseHeaders, $originUrl);
         $body = strval($response);
 
         $response = new Response($httpCode, $contentType, $info, $responseHeaders, $this->cookieJar, $body);

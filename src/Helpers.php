@@ -101,16 +101,54 @@ class Helpers
      * @param           CookieJarInterface  $cookieJar  jar to add the cookies to
      * @param           array               $headers    list of the headers
      */
-    public static function parseCookies(CookieJarInterface $cookieJar, array $headers) : CookieJarInterface
+    public static function parseCookies(CookieJarInterface $cookieJar, array $headers, string $originUrl = "") : CookieJarInterface
     {
         $headers = \array_change_key_case($headers, CASE_LOWER);
         $cookiesToSet = $headers['set-cookie'] ?? [];
         $cookiesToSet = !\is_array($cookiesToSet) ? [ $cookiesToSet ] : $cookiesToSet;
+        $originHost = $originUrl === ""
+            ? null
+            : \strtolower(\strval(\parse_url($originUrl, PHP_URL_HOST)));
 
         foreach ($cookiesToSet as $cookie) {
-            list($cookie) = \explode("; ", $cookie);
-            $cookie = \explode("=", \trim($cookie));
-            $cookie = new Cookie($cookie[0], $cookie[1]);
+            $parts = \array_map("trim", \explode(";", $cookie));
+            $cookieParts = \explode("=", \array_shift($parts) ?? "", 2);
+            if (!isset($cookieParts[1])) {
+                continue;
+            }
+
+            $domain = null;
+            $path = "/";
+            $secure = false;
+            $hostOnly = true;
+
+            foreach ($parts as $attribute) {
+                $attributeParts = \explode("=", $attribute, 2);
+                $attributeName = \strtolower($attributeParts[0]);
+                $attributeValue = isset($attributeParts[1]) ? $attributeParts[1] : "";
+
+                if ($attributeName === "domain") {
+                    $domain = \ltrim($attributeValue, ".");
+                    $hostOnly = false;
+                } elseif ($attributeName === "path" && $attributeValue !== "") {
+                    $path = $attributeValue;
+                } elseif ($attributeName === "secure") {
+                    $secure = true;
+                }
+            }
+
+            if ($domain === null) {
+                $domain = $originHost;
+            }
+
+            $cookie = new Cookie(
+                $cookieParts[0],
+                $cookieParts[1],
+                $domain,
+                $path,
+                $secure,
+                $hostOnly
+            );
             $cookieJar->addCookie($cookie);
         }
 
