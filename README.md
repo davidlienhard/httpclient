@@ -40,7 +40,7 @@ echo $response->getHttpCode() === 200
 use DavidLienhard\HttpClient\Client;
 use DavidLienhard\HttpClient\Request;
 
-$request = (new Request)->verifySslPeer(false);
+$request = (new Request)->setVerifySslPeer(false);
 $http = new Client($request);
 $response = $http->get("https://test.com/");
 
