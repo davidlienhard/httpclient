@@ -84,4 +84,18 @@ class HelpersParseCookiesTest extends TestCase
         $this->assertEquals("name3", $cookies[2]->getName());
         $this->assertEquals("value3", $cookies[2]->getValue());
     }
+
+    #[Test]
+    public function testCookieValueCanContainEqualsSign(): void
+    {
+        $headers = [
+            "Set-Cookie" => "session=a=b"
+        ];
+
+        $jar = Helpers::parseCookies(new CookieJar, $headers);
+        $cookies = $jar->getCookies();
+
+        $this->assertEquals("session", $cookies[0]->getName());
+        $this->assertEquals("a=b", $cookies[0]->getValue());
+    }
 }

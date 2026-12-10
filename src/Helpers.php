@@ -109,7 +109,7 @@ class Helpers
 
         foreach ($cookiesToSet as $cookie) {
             list($cookie) = \explode("; ", $cookie);
-            $cookie = \explode("=", \trim($cookie));
+            $cookie = \explode("=", \trim($cookie), 2);
             $cookie = new Cookie($cookie[0], $cookie[1]);
             $cookieJar->addCookie($cookie);
         }
