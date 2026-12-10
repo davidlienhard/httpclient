@@ -15,27 +15,27 @@ jobs:
     name: PHP ${{ matrix.php }} - ${{ matrix.os }}
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - run: git fetch origin master
 
     - name: Setup PHP ${{ matrix.php }}
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
       with:
         php-version: ${{ matrix.php }}
 
     - name: Get composer cache directory
       id: composer-cache
-      run: echo "::set-output name=dir::$(composer config cache-files-dir)"
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
     - name: Cache dependencies
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ${{ steps.composer-cache.outputs.dir }}
         key: ${{ runner.os }}-${{ matrix.php }}-composer-${{ hashFiles('**/composer.lock') }}
         restore-keys: ${{ runner.os }}-${{ matrix.php }}-composer-
 
     - name: "Cache PHPStan Result"
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: ./tmp
         key: "${{ runner.os }}-${{ matrix.php }}-phpstan-result-cache"
@@ -47,7 +47,7 @@ jobs:
       run: composer install --prefer-dist --no-progress
 
     - name: Run PHP Simple Lint
-      uses: davidlienhard/php-simple-lint@v1
+      uses: davidlienhard/php-simple-lint@adf710d350229aaeb23c96716c96474d7352ad89 # v1
       with:
         folder: './'
         ignore: './vendor/\*'
