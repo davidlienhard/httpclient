@@ -84,4 +84,16 @@ class HelpersParseCookiesTest extends TestCase
         $this->assertEquals("name3", $cookies[2]->getName());
         $this->assertEquals("value3", $cookies[2]->getValue());
     }
+
+    #[Test]
+    public function testMalformedCookieIsIgnored(): void
+    {
+        $headers = [
+            "Set-Cookie" => "malformed"
+        ];
+
+        $jar = Helpers::parseCookies(new CookieJar, $headers);
+
+        $this->assertEquals(0, $jar->getCount());
+    }
 }
